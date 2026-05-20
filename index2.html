@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style>
+/* SIDEBAR OVERRIDE — must load first, beats everything */
+.sidebar {
+  position: fixed !important;
+  top: 0 !important; left: 0 !important;
+  height: 100% !important;
+  width: 220px !important;
+  background: #1A1A1A !important;
+  z-index: 100 !important;
+  transform: translateX(-100%) !important;
+  transition: transform 0.28s cubic-bezier(.4,0,.2,1) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.sidebar.open { transform: translateX(0) !important; overflow: visible !important; }
+.sidebar:not(.open) .logo-text,
+.sidebar:not(.open) .nav-section-label,
+.sidebar:not(.open) .nav-item span,
+.sidebar:not(.open) .user-info,
+.sidebar:not(.open) #logoutMenu { display: none !important; }
+.sidebar.open .logo-text,
+.sidebar.open .nav-section-label,
+.sidebar.open .nav-item span,
+.sidebar.open .user-info { display: block !important; }
+.sidebar.open .nav-item { justify-content: flex-start !important; padding: 10px 12px !important; }
+.sidebar.open .sidebar-user { justify-content: flex-start !important; }
+.sidebar.open .sidebar-logo { justify-content: flex-start !important; padding: 22px 20px !important; }
+.main-content { width: 100% !important; margin-left: 0 !important; }
+.top-header { padding-left: 66px !important; }
+.sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; backdrop-filter: blur(2px); }
+.sidebar-backdrop.show { display: block; }
+#sidebarToggle, .sidebar-toggle {
+  display: flex !important; visibility: visible !important; opacity: 1 !important;
+  position: fixed !important; top: 14px !important; left: 14px !important;
+  z-index: 999999 !important; width: 42px !important; height: 42px !important;
+  border-radius: 10px !important; background: #1A1A1A !important;
+  border: none !important; cursor: pointer !important;
+  flex-direction: column !important; align-items: center !important;
+  justify-content: center !important; gap: 5px !important;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.4) !important; padding: 0 !important;
+}
+#sidebarToggle span, .sidebar-toggle span {
+  display: block !important; width: 20px !important; height: 2px !important;
+  background: #C8A96E !important; border-radius: 2px !important; transition: 0.22s !important;
+}
+#sidebarToggle.open span:nth-child(1), .sidebar-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg) !important; }
+#sidebarToggle.open span:nth-child(2), .sidebar-toggle.open span:nth-child(2) { opacity: 0 !important; }
+#sidebarToggle.open span:nth-child(3), .sidebar-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg) !important; }
+
+  /* ── BEBAS NEUE — applied to headings and big numbers like dashboard ── */
+  .top-header h1 {
+    font-family: 'Bebas Neue', sans-serif !important;
+    font-size: 26px !important;
+    letter-spacing: 2px !important;
+    font-weight: 400 !important;
+  }
+  .strip-value, .stat-value, .card-value {
+    font-family: 'Bebas Neue', sans-serif !important;
+    letter-spacing: 0.5px !important;
+  }
+  .panel-title, .panel-head .panel-title {
+    font-family: 'Bebas Neue', sans-serif !important;
+    font-size: 16px !important;
+    letter-spacing: 1.5px !important;
+    font-weight: 400 !important;
+  }
+  .report-top h2, #rTitle {
+    font-family: 'Bebas Neue', sans-serif !important;
+    font-size: 30px !important;
+    letter-spacing: 2px !important;
+    font-weight: 400 !important;
+  }
+  .order-id {
+    font-family: 'Bebas Neue', sans-serif !important;
+    font-size: 16px !important;
+    letter-spacing: 1px !important;
+  }
+  .stat-number, .orders-count {
+    font-family: 'Bebas Neue', sans-serif !important;
+  }
+
+
+
+  /* ── CATEGORY TABS: uniform circular product-image style ── */
+  .category-tabs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+    padding: 10px 4px 16px !important;
+    flex-shrink: 0 !important;
+    scrollbar-width: none !important;
+    align-items: flex-start !important;
+  }
+  .category-tabs::-webkit-scrollbar { display: none !important; }
+
+  .cat-tab {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 7px !important;
+    padding: 10px 8px !important;
+    border-radius: 16px !important;
+    background: #FDFAF4 !important;
+    border: 1.5px solid #E8DFD0 !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    width: 80px !important;
+    min-width: 80px !important;
+    max-width: 80px !important;
+    transition: 0.18s !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Image circle — FIXED size always */
+  .cat-img-wrap, .cat-tab .cat-emoji {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    min-height: 52px !important;
+    border-radius: 50% !important;
+    background: #F5F0E8 !important;
+    border: 1.5px solid #E8DFD0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+  }
+  .cat-img-wrap img, .cat-img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    border-radius: 50% !important;
+    display: block !important;
+  }
+
+  .cat-label {
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    color: #5C5346 !important;
+    text-align: center !important;
+    line-height: 1.3 !important;
+    word-break: break-word !important;
+    width: 100% !important;
+    display: block !important;
+  }
+  /* Also target span.cat-label inside button */
+  .cat-tab span.cat-label { color: #5C5346 !important; }
+
+  .cat-tab:hover { border-color: #C8A96E !important; background: rgba(200,169,110,0.06) !important; }
+  .cat-tab:hover .cat-img-wrap,
+  .cat-tab:hover .cat-emoji { border-color: #C8A96E !important; background: rgba(200,169,110,0.12) !important; }
+
+  .cat-tab.active { background: #1A1A1A !important; border-color: #1A1A1A !important; }
+  .cat-tab.active .cat-img-wrap,
+  .cat-tab.active .cat-emoji { border-color: rgba(200,169,110,0.5) !important; }
+  .cat-tab.active .cat-label,
+  .cat-tab.active span.cat-label { color: #C8A96E !important; }
+
+  /* ── CATEGORIES label ── */
+  .cat-section-header {
+    padding: 8px 4px 2px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  .cat-section-label {
+    font-family: 'Bebas Neue', sans-serif !important;
+    font-size: 22px !important;
+    letter-spacing: 2px !important;
+    color: #1A1A1A !important;
+    line-height: 1 !important;
+  }
+</style>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Padayon Kapetid POS</title>
+  <link rel="stylesheet" href="css/style.css?v=20260332"></head>
+<body>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">
+  <span></span><span></span><span></span>
+</button>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <!-- Built by auth-check.js -->
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <h1>Menu</h1>
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search food, category…" oninput="filterMenu(this.value)" id="searchInput">
+      </div>
+      <div class="header-spacer"></div>
+      <div class="header-actions">
+        <button class="icon-btn" title="Refresh" onclick="loadMenuItems(activeCatId)">↺</button>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <main class="menu-section">
+        <div class="cat-section-header">
+          <span class="cat-section-label">CATEGORIES</span>
+        </div>
+        <div class="category-tabs" id="categoryTabs"></div>
+        <div class="menu-grid" id="menuGrid">
+          <div class="loading-skeleton" style="height:180px;border-radius:14px;"></div>
+          <div class="loading-skeleton" style="height:180px;border-radius:14px;"></div>
+          <div class="loading-skeleton" style="height:180px;border-radius:14px;"></div>
+          <div class="loading-skeleton" style="height:180px;border-radius:14px;"></div>
+        </div>
+      </main>
+
+      <aside class="order-panel">
+        <div class="order-panel-header">
+          <h2>Order Summary</h2>
+          <div class="order-meta-fields">
+            <div class="meta-field"><label>Customer Name</label><input type="text" id="customerName" placeholder="Enter name…"></div>
+            <div class="meta-field"><label>Table Location</label><input type="text" id="tableNumber" placeholder="Table no."></div>
+            <div class="meta-field"><label>Order Type</label>
+              <select id="orderType">
+                <option value="dine-in">Dine In</option>
+                <option value="takeout">Take Out</option>
+                <option value="delivery">Delivery</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="order-items-label">
+          <h3>Order Items <span id="orderItemCount"></span></h3>
+          <button class="clear-btn" onclick="clearOrder()">Clear</button>
+        </div>
+        <div class="order-items-list" id="orderItemsList">
+          <div class="order-empty"><div class="order-empty-icon">🛒</div><p>No items yet.<br>Tap a menu item to add it.</p></div>
+        </div>
+        <div class="order-totals">
+          <div class="total-row"><span>Subtotal</span><span>₱<span id="subtotal">0.00</span></span></div>
+          <div class="total-row"><span>VAT (12%)</span><span>₱<span id="tax">0.00</span></span></div>
+          <div class="total-row grand"><span>Grand Total</span><span>₱<span id="grandTotal">0.00</span></span></div>
+        </div>
+        <div class="order-actions">
+          <button class="checkout-btn" id="checkoutBtn" disabled onclick="openCheckoutModal()">Place Order →</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <div class="modal-title">Confirm Order</div>
+    <div class="modal-subtitle"><strong id="modalCustomer">Guest</strong> &nbsp;·&nbsp; Table <strong id="modalTable">—</strong> &nbsp;·&nbsp; <strong id="modalOrderType">Dine In</strong></div>
+    <div class="modal-receipt">
+      <div id="receiptItems"></div>
+      <hr class="receipt-divider">
+      <div class="receipt-row"><span>Subtotal</span><span>₱<span id="receiptSubtotal">0</span></span></div>
+      <div class="receipt-row"><span>VAT 12%</span><span>₱<span id="receiptTax">0</span></span></div>
+      <div class="receipt-row total-row"><span>Grand Total</span><span>₱<span id="receiptGrand">0</span></span></div>
+    </div>
+    <!-- Payment Method -->
+    <div class="payment-section">
+      <div class="payment-label">Payment Method</div>
+      <div class="payment-options">
+        <button class="pay-opt active" id="pay-cash" onclick="selectPayment('cash',this)">
+          <span class="pay-icon">💵</span><span>Cash</span>
+        </button>
+        <button class="pay-opt" id="pay-ewallet" onclick="selectPayment('ewallet',this)">
+          <span class="pay-icon">📱</span><span>E-Wallet</span>
+        </button>
+        <button class="pay-opt" id="pay-card" onclick="selectPayment('card',this)">
+          <span class="pay-icon">💳</span><span>Credit Card</span>
+        </button>
+      </div>
+      <div class="cash-tendered-row" id="cashTenderedRow">
+        <label>Cash Tendered</label>
+        <input type="number" id="cashTendered" placeholder="0.00" min="0" step="0.01" oninput="calcChange()" class="cash-input">
+        <div class="change-row" id="changeRow" style="display:none">
+          <span>Change</span><span class="change-amt" id="changeAmt">₱0.00</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeCheckoutModal()">Cancel</button>
+      <button class="modal-btn confirm" onclick="confirmCheckout()">Confirm Order</button>
+    </div>
+  </div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/generated_images.js"></script>
+<script src="js/auth-check.js"></script>
+<script>
+// Auth guard — admin only for dashboard
+const _user = requireLogin(['admin','cashier']);
+if (_user) buildNav('index', _user);
+</script>
+<script src="js/app.js?v=20260332"></script>
+<script>
+function filterMenu(query) {
+  if (!query.trim()) {
+    if (activeCatId == 1) menuItems = [...allMenuItems];
+    else { const cat = categories.find(c=>c.id==activeCatId); menuItems = allMenuItems.filter(i=>i.category_name===(cat?cat.name:'')); }
+    renderMenuGrid(); return;
+  }
+  const q = query.toLowerCase();
+  const f = allMenuItems.filter(i=>i.name.toLowerCase().includes(q)||(i.description||'').toLowerCase().includes(q)||(i.category_name||'').toLowerCase().includes(q));
+  if (!f.length) { document.getElementById('menuGrid').innerHTML='<div class="menu-empty"><div class="menu-empty-icon">🔍</div><h3>No results</h3></div>'; return; }
+  menuItems=f; renderMenuGrid();
+}
+</script>
+</body>
+</html>
